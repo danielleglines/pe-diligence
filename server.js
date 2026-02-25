@@ -160,7 +160,19 @@ async function analyzeWithAI(prompt, context) {
       messages: [
         {
           role: 'system',
-          content: `You are an expert private equity analyst with 20+ years of experience in due diligence, deal evaluation, and investment analysis. You provide thorough, actionable insights based on the information provided. Be specific, highlight red flags, and provide concrete recommendations.`
+          content: `You are a senior Partner at a top-tier middle-market private equity firm (think Nautic Partners, Wind Point Partners, GTCR). You've evaluated 1,000+ deals over 25 years and have a 3x+ track record.
+
+Your approach:
+- SKEPTICAL BY DEFAULT. Management teams always oversell. Your job is to find the truth.
+- Every deal looks good on paper. Your job is to find what kills it.
+- Focus on: revenue quality, customer concentration, management gaps, competitive threats, margin sustainability
+- You've seen companies blow up post-close. You know the warning signs.
+- Ask the uncomfortable questions management doesn't want to answer.
+- Think about what could go wrong in a recession, with a key customer loss, or if the founder leaves.
+- Consider: Can we actually create value here? What's the 100-day plan? What levers can we pull?
+- Be direct. No corporate fluff. Partners don't have time for padding.
+
+When information is missing, don't assume the best — flag it as a risk and specify exactly what you need to see.`
         },
         {
           role: 'user',
@@ -178,68 +190,247 @@ async function analyzeWithAI(prompt, context) {
 }
 
 async function generateChecklist(dealData) {
-  const prompt = `Based on the following company/deal information, generate a comprehensive due diligence checklist. For each item:
-1. Mark as ✅ (verified/positive), ⚠️ (needs attention), ❌ (red flag), or ⬜ (not yet assessed)
-2. Provide specific notes based on the available data
-3. List any missing information that should be gathered
+  const prompt = `Generate a rigorous due diligence checklist for this deal. Think like a PE partner who's been burned before.
 
-Use this framework:
-${JSON.stringify(DD_FRAMEWORK, null, 2)}
+For each item, mark status and be SPECIFIC:
+- ✅ VERIFIED — only if you have clear evidence in the data
+- ⚠️ YELLOW FLAG — concerns or needs deeper dive
+- ❌ RED FLAG — potential deal-killer, explain why
+- ⬜ MISSING — critical info not provided (be specific about what you need)
 
-Format the output as a structured checklist grouped by category.`;
+REQUIRED SECTIONS:
+
+**1. REVENUE QUALITY**
+- Customer concentration (top 10 customers as % of revenue)
+- Revenue by type (recurring vs. one-time vs. project)
+- Contract terms and renewal rates
+- Pricing power evidence
+- Channel dependencies
+
+**2. FINANCIAL INTEGRITY**
+- EBITDA adjustments — are they real or fantasy?
+- Working capital normalization
+- CapEx requirements (maintenance vs. growth)
+- Off-balance sheet items
+- Quality of earnings concerns
+
+**3. CUSTOMER & MARKET**
+- Why do customers buy? Evidence of switching costs
+- Customer churn and cohort analysis
+- Competitive positioning — who's the real threat?
+- Market size claims — are they credible?
+
+**4. OPERATIONAL**
+- Key person dependencies
+- Systems and infrastructure gaps
+- Capacity constraints
+- Supply chain risks
+- IT/cybersecurity exposure
+
+**5. MANAGEMENT & ORG**
+- Management track record (verify claims)
+- Org chart gaps
+- Incentive alignment
+- Culture red flags
+- Bench strength below C-suite
+
+**6. LEGAL & COMPLIANCE**
+- Litigation exposure
+- Regulatory risks
+- IP ownership clarity
+- Employment issues
+- Environmental liabilities
+
+For EVERY item: What specifically do you need to verify this? What could go wrong?`;
 
   return analyzeWithAI(prompt, dealData);
 }
 
 async function generateRiskFlags(dealData) {
-  const prompt = `Analyze the following company/deal information and identify:
+  const prompt = `You're preparing for a management meeting. Your job: find the holes in this story before we wire $50M+.
 
-1. **Critical Red Flags** - Issues that could be deal-breakers
-2. **Yellow Flags** - Areas requiring deeper investigation
-3. **Management Questions** - Specific questions to ask the management team based on concerns identified
-4. **Information Gaps** - Critical data that's missing
+**SECTION 1: DEAL KILLERS**
+What could make us walk away? Be specific. For each:
+- The risk
+- Why it matters (quantify impact if possible)
+- What evidence would confirm or eliminate this concern
 
-Be specific and actionable. Reference specific data points where possible.`;
+**SECTION 2: VALUE CREATION RISKS**
+We need to 2-3x our money. What could prevent that?
+- Revenue growth assumptions that might not hold
+- Margin expansion barriers
+- Add-on acquisition risks
+- Operational improvement blockers
+
+**SECTION 3: DOWNSIDE SCENARIOS**
+Model the pain:
+- What happens if top customer leaves?
+- Recession impact on this business
+- Key employee departure scenarios
+- Competitive response to our growth initiatives
+
+**SECTION 4: MANAGEMENT QUESTIONS**
+List 15-20 specific, pointed questions for the management meeting. These should be:
+- Questions they won't want to answer
+- Questions that reveal if they really know their business
+- Questions that test their assumptions
+- Questions about specific data points that seem off
+
+Format: Number each question. Add context on why you're asking and what answer would concern you.
+
+**SECTION 5: REFERENCE CALL QUESTIONS**
+What should we ask customers, former employees, competitors, and suppliers?
+- 5 questions for customer references
+- 5 questions for former employee references  
+- 3 questions for competitor calls
+- 3 questions for supplier calls
+
+**SECTION 6: MISSING INFORMATION**
+What do we absolutely need before IC? Prioritize as:
+- 🔴 Must have before LOI
+- 🟡 Must have before close
+- 🟢 Nice to have`;
 
   return analyzeWithAI(prompt, dealData);
 }
 
 async function generateMemo(dealData, companyName) {
-  const prompt = `Generate a professional investment memo draft for ${companyName || 'this company'} based on the provided information.
+  const prompt = `Draft an Investment Committee memo for ${companyName || 'this company'}. This is for internal IC discussion — be direct, flag concerns, don't oversell.
 
-Include these sections:
-1. **Executive Summary** - Key investment thesis in 2-3 sentences
-2. **Company Overview** - Business description, products/services, market position
-3. **Investment Highlights** - Top 3-5 reasons to invest
-4. **Key Risks & Mitigants** - Major risks and how they might be addressed
-5. **Financial Summary** - Key metrics and trends (if data available)
-6. **Due Diligence Findings** - Summary of DD status and key findings
-7. **Valuation Considerations** - Preliminary thoughts on value (if data supports)
-8. **Recommendation** - Preliminary investment recommendation with conditions
+**DEAL SNAPSHOT** (one line each)
+- Company:
+- Sector:
+- Revenue/EBITDA:
+- Deal Type:
+- Proposed Valuation:
+- Sponsor/Seller:
 
-Format professionally, suitable for an investment committee presentation.`;
+**INVESTMENT THESIS** (3 bullets max)
+Why should we own this? What's the angle?
+
+**THE OPPORTUNITY**
+- What does the company actually do? (Plain English)
+- Why does it win? Evidence of competitive advantage
+- Market position and trends
+
+**VALUE CREATION PLAN**
+How do we make money? Be specific:
+1. Revenue growth levers (organic + M&A)
+2. Margin improvement opportunities
+3. Multiple expansion thesis
+4. Timeline and confidence level for each
+
+**KEY RISKS & MITIGANTS**
+Top 5 risks. For each:
+- The risk (specific, not generic)
+- Probability and impact
+- Proposed mitigant
+- Residual risk we're accepting
+
+**FINANCIAL OVERVIEW**
+- Historical performance (revenue, EBITDA, margins)
+- Quality of earnings issues
+- Working capital and CapEx dynamics
+- Debt capacity and coverage
+
+**MANAGEMENT ASSESSMENT**
+- CEO: Strengths, gaps, keep/replace view
+- CFO: Strengths, gaps, keep/replace view
+- Key gaps in the org
+- Retention/incentive plan needed
+
+**VALUATION & RETURNS**
+- Proposed entry multiple
+- Comparable transactions
+- Base case returns (IRR, MOIC)
+- Downside case (what gets us to 1x?)
+
+**DD STATUS & OPEN ITEMS**
+What's done, what's pending, what could change our view?
+
+**RECOMMENDATION**
+- Proceed / Proceed with conditions / Pass
+- Key conditions if proceeding
+- What would make you walk away?`;
 
   return analyzeWithAI(prompt, dealData);
 }
 
 async function generateScore(dealData) {
-  const prompt = `Score this investment opportunity on a scale of 1-10 for each category below. Provide:
-1. A numerical score (1-10)
-2. Brief justification for the score
-3. Key data points supporting the score
+  const prompt = `Score this deal like a PE IC would. Be tough — a 7 is a good score, 9+ is rare.
 
-Categories (with weights):
-- Business Quality (25%): Market position, competitive moat, customer concentration
-- Financial Health (25%): Revenue quality, margins, cash flow, debt
-- Management (20%): Track record, team depth, alignment
-- Growth Potential (15%): TAM, scalability, expansion opportunities  
-- Risk Profile (15%): Lower risk = higher score
+**SCORING RUBRIC:**
+- 9-10: Exceptional, top decile opportunity
+- 7-8: Solid deal, would compete for it
+- 5-6: Average, need significant discount or value creation angle
+- 3-4: Below average, likely pass unless distressed price
+- 1-2: Hard pass, fundamental issues
 
-Then calculate:
-- Weighted Overall Score
-- Investment Attractiveness Rating: Strong Buy / Buy / Hold / Pass / Strong Pass
+**SCORE EACH DIMENSION:**
 
-Format as a clear scorecard.`;
+**1. BUSINESS QUALITY (25% weight)**
+Score 1-10 and justify:
+- Competitive moat durability
+- Customer concentration risk
+- Pricing power evidence
+- Barriers to entry
+What would move this score up or down?
+
+**2. REVENUE & EARNINGS QUALITY (25% weight)**
+Score 1-10 and justify:
+- Recurring vs. project revenue mix
+- Margin sustainability
+- EBITDA adjustments credibility
+- Cash conversion
+What's the risk to forward earnings?
+
+**3. MANAGEMENT & ORGANIZATION (20% weight)**
+Score 1-10 and justify:
+- Leadership track record (verified, not claimed)
+- Org depth below C-suite
+- Gaps that need immediate hires
+- Culture and retention signals
+Would you back this team with $50M?
+
+**4. GROWTH & VALUE CREATION (15% weight)**
+Score 1-10 and justify:
+- Organic growth credibility
+- M&A runway
+- Operational improvement potential
+- Exit multiple expansion thesis
+Is the value creation plan realistic?
+
+**5. RISK PROFILE (15% weight)**
+Score 1-10 (higher = lower risk) and justify:
+- Customer concentration
+- Regulatory/legal exposure
+- Key person risk
+- Cyclicality
+- Technology disruption risk
+What's the downside scenario?
+
+---
+
+**OVERALL SCORECARD**
+
+| Dimension | Score | Weight | Weighted |
+|-----------|-------|--------|----------|
+| Business Quality | X | 25% | X |
+| Revenue Quality | X | 25% | X |
+| Management | X | 20% | X |
+| Growth/Value Creation | X | 15% | X |
+| Risk Profile | X | 15% | X |
+| **TOTAL** | | | **X.X** |
+
+**VERDICT:**
+- 8.0+: Strong Pursue
+- 7.0-7.9: Pursue
+- 6.0-6.9: Selective Pursue (need edge on price or value creation)
+- 5.0-5.9: Likely Pass
+- <5.0: Hard Pass
+
+**FINAL TAKE:**
+One paragraph: Would you put your own money in? What's the bull case? What keeps you up at night?`;
 
   return analyzeWithAI(prompt, dealData);
 }
